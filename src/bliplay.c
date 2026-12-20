@@ -13,6 +13,10 @@ static BKContext ctx;
 static BKInt lineNumbers[255];
 static BKInt activeLineNumbers[255];
 static BKInt lineNumbersCount = 0;
+static BKUInt durationTicks = 0;
+static BKUInt durationFlags = 0;
+static BKUInt timerTicks = 0;
+static BKDivider timer;
 
 static BKTKParser parser;
 static BKTKCompiler compiler;
@@ -89,6 +93,46 @@ static void updateLineNumbers(BKTKContext const* ctx) {
 	}
 }
 
+static BKUInt timerCallback(BKCallbackInfo * info, void * userData) {
+	timerTicks ++;
+
+	return 0;
+}
+
+static BKUInt calculateDuration(int* interpreterFlags) {
+	BKUInt ticks = 0;
+
+	*interpreterFlags = 0;
+
+	for (BKInt i = 0; i < context.tracks.len; i++) {
+		BKInt running = 1;
+		BKInt trackTicks = 0;
+		BKTKTrack *track = *(BKTKTrack**) BKArrayItemAt(&context.tracks, i);
+		BKTKInterpreter *interpreter = (BKTKInterpreter *) &track->interpreter;
+
+		do {
+			BKInt stepTicks;
+
+			BKTKInterpreterAdvance(interpreter, track, &stepTicks);
+
+			if (running) {
+				trackTicks += stepTicks;
+			}
+
+			running = !(interpreter->object.flags & (BKTKInterpreterFlagHasStopped | BKTKInterpreterFlagHasRepeated));
+			*interpreterFlags |= interpreter->object.flags;
+		}
+		while (running);
+
+		ticks = BKMax(ticks, trackTicks);
+	}
+
+	BKTKContextReset(&context);
+	BKContextReset(&ctx);
+
+	return ticks;
+}
+
 EMSCRIPTEN_KEEPALIVE
 BKInt initialize(BKInt theNumChannels, BKInt theSampleRate) {
 	BKInt res;
@@ -105,7 +149,7 @@ BKInt initialize(BKInt theNumChannels, BKInt theSampleRate) {
 		fprintf(stderr, "BKContextInit failed (%s)\n", BKStatusGetName(res));
 	}
 
-	if (res == 0) {
+	if (res == BK_SUCCESS) {
 		buffer = calloc(sizeof(BKFrame[numChannels]), maxBufferSize);
 		bufferFloat = calloc(sizeof(float[numChannels]), maxBufferSize);
 
@@ -115,8 +159,15 @@ BKInt initialize(BKInt theNumChannels, BKInt theSampleRate) {
 		}
 	}
 
-	if (res == 0) {
+	if (res == BK_SUCCESS) {
 		isInitialized = 1;
+
+		BKDividerInit(&timer, 1, &(BKCallback) {
+			.func     = timerCallback,
+			.userInfo = NULL,
+		});
+
+		BKContextAttachDivider(&ctx, &timer, BK_CLOCK_TYPE_BEAT);
 	}
 
 	return res;
@@ -196,7 +247,7 @@ BKInt compileSource(char const* source) {
 		fprintf(stderr, "BKTKContextInit failed (%s)\n", BKStatusGetName(res));
 	}
 
-	if (res == 0) {
+	if (res == BK_SUCCESS) {
 		res = BKTKTokenizerPutChars (&tokenizer, (uint8_t const*) source, length, (BKTKPutTokenFunc) putToken, &parser);
 
 		// end tokenizer
@@ -211,7 +262,7 @@ BKInt compileSource(char const* source) {
 			res = -1;
 		}
 
-		if (res == 0) {
+		if (res == BK_SUCCESS) {
 			nodeTree = BKTKParserGetNodeTree(&parser);
 
 			if ((res = BKTKCompilerCompile(&compiler, nodeTree)) != 0) {
@@ -219,13 +270,13 @@ BKInt compileSource(char const* source) {
 				res = -1;
 			}
 
-			if (res == 0) {
+			if (res == BK_SUCCESS) {
 				BKHashTableIteratorInit(&sampleItor, &compiler.samples);
 			}
 		}
 	}
 
-	if (res == 0) {
+	if (res == BK_SUCCESS) {
 		wasCompiled = 1;
 	}
 
@@ -272,13 +323,17 @@ int startAudioContext(void) {
 		fprintf(stderr, "Attaching context failed (%s)\n", BKStatusGetName(res));
 	}
 
-	if (res == 0) {
+	durationTicks = 0;
+	timerTicks = 0;
+	BKDividerReset(&timer);
+
+	if (res == BK_SUCCESS) {
 		isRunning = 1;
+		durationTicks = calculateDuration(&durationFlags);
 	}
 
 	return res;
 }
-
 
 EMSCRIPTEN_KEEPALIVE
 BKInt generate(int length) {
@@ -308,10 +363,36 @@ float const* getBuffer() {
 	return bufferFloat;
 }
 
-
+/**
+ * Current time in ticks.
+ */
 EMSCRIPTEN_KEEPALIVE
-BKTime getTime(void) {
-	return ctx.currentTime;
+BKUInt getTime(void) {
+	return timerTicks;
+}
+
+/**
+ * Duration time in ticks.
+ */
+EMSCRIPTEN_KEEPALIVE
+BKUInt getDuration() {
+	return durationTicks;
+}
+
+/**
+ * Check if some track repeats.
+ */
+EMSCRIPTEN_KEEPALIVE
+BKUInt hasRepeat() {
+	return (durationFlags & BKTKInterpreterFlagHasRepeated) != 0;
+}
+
+/**
+ * Tick duration in seconds.
+ */
+EMSCRIPTEN_KEEPALIVE
+float getTickDuration() {
+	return (float)context.info.tickRate.factor / (float)context.info.tickRate.divisor;
 }
 
 EMSCRIPTEN_KEEPALIVE

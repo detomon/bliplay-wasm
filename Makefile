@@ -1,4 +1,5 @@
 CC = emcc
+COMPOSE = docker-compose
 
 NAME = bliplay
 SRC = src
@@ -17,7 +18,7 @@ SOURCES += $(wildcard $(BPSRC)/*.c)
 SOURCES += $(wildcard $(BUSRC)/*.c)
 
 EXPORTS = ["_main", "_malloc", "_free"]
-RUNTIME_EXPORTS = ["ccall", "cwrap", "UTF8ArrayToString"]
+RUNTIME_EXPORTS = ["ccall", "cwrap", "UTF8ArrayToString", "HEAP8", "HEAPF32"]
 
 CFLAGS = -O2 -Wall -I./$(BKSRC) -I./$(BPSRC) -I./$(BUSRC) -DBK_USE_64_BIT=0
 
@@ -41,22 +42,26 @@ OTHER_FLAGS = \
 #	-s TOTAL_MEMORY=100663296 \
 #	-s ALLOW_MEMORY_GROWTH=1
 
-ALL_FLAGS = $(CFLAGS) $(OTHER_FLAGS)
+DOCKER_SERVER_PORT = 8184
 
-.PHONY: clean serve serve-stop
+ALL_FLAGS = $(CFLAGS) $(OTHER_FLAGS)
 
 all: $(TARGETS_ALL)
 
 $(TARGETS_ALL): $(SOURCES)
 	$(CC) $(ALL_FLAGS) -o $(TARGET_MAIN) $(SOURCES)
 
+.PHONY: clean
 clean:
 	rm -f $(TARGETS_ALL)
 
+.PHONY: server-start
 server-start:
-	docker compose -f docker/docker-compose.yml --project-directory . up -d
+	SERVER_PORT=$(DOCKER_SERVER_PORT) \
+		$(COMPOSE) -f docker-compose.yml --project-directory . up -d
 	@echo ""
-	@echo "Server started at: http://localhost:8184"
+	@echo "Server started at: http://localhost:$(DOCKER_SERVER_PORT)"
 
+.PHONY: server-stop
 server-stop:
-	docker compose -f docker/docker-compose.yml --project-directory . down
+	$(COMPOSE) -f docker-compose.yml --project-directory . down

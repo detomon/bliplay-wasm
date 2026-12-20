@@ -1,4 +1,5 @@
 CC = emcc
+COMPOSE = docker-compose
 
 NAME = bliplay
 SRC = src
@@ -41,6 +42,8 @@ OTHER_FLAGS = \
 #	-s TOTAL_MEMORY=100663296 \
 #	-s ALLOW_MEMORY_GROWTH=1
 
+DOCKER_SERVER_PORT = 8184
+
 ALL_FLAGS = $(CFLAGS) $(OTHER_FLAGS)
 
 .PHONY: clean serve serve-stop
@@ -54,9 +57,10 @@ clean:
 	rm -f $(TARGETS_ALL)
 
 server-start:
-	docker compose -f docker/docker-compose.yml --project-directory . up -d
+	SERVER_PORT=$(DOCKER_SERVER_PORT) \
+		$(COMPOSE) -f docker-compose.yml --project-directory . up -d
 	@echo ""
-	@echo "Server started at: http://localhost:8184"
+	@echo "Server started at: http://localhost:$(DOCKER_SERVER_PORT)"
 
 server-stop:
-	docker compose -f docker/docker-compose.yml --project-directory . down
+	$(COMPOSE) -f docker-compose.yml --project-directory . down

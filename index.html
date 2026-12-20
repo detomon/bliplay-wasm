@@ -4,23 +4,23 @@
 	<title>Bliplay</title>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-	<link rel="stylesheet" href="codemirror/lib/codemirror.css?v=1686835734">
-	<link rel="stylesheet" href="codemirror/theme/base16-ocean.dark.css?v=1686835734">
-	<link rel="stylesheet" href="codemirror/addon/fold/foldgutter.css?v=1686835734">
-	<link rel="stylesheet" href="assets/vendor/fontello/fontello.css?v=1686835734">
-	<link rel="stylesheet" href="assets/css/main.css?v=1686835734">
-	<link rel="stylesheet" href="assets/css/editor.css?v=1686835734">
-	<link rel="stylesheet" href="assets/css/loader.css?v=1686835734">
+	<link rel="stylesheet" href="codemirror/lib/codemirror.css?v=1797769326">
+	<link rel="stylesheet" href="codemirror/theme/base16-ocean.dark.css?v=1797769326">
+	<link rel="stylesheet" href="codemirror/addon/fold/foldgutter.css?v=1797769326">
+	<link rel="stylesheet" href="assets/vendor/fontello/fontello.css?v=1797769326">
+	<link rel="stylesheet" href="assets/css/main.css?v=1797769326">
+	<link rel="stylesheet" href="assets/css/editor.css?v=1797769326">
+	<link rel="stylesheet" href="assets/css/loader.css?v=1797769326">
 </head>
-<body data-version="1686835734">
+<body data-version="1797769326">
 
 <div class="wrapper">
 	<section class="source-wrapper flex-grow">
 		<textarea class="code-editor" id="source"></textarea>
 	</section>
-	<footer class="controls-wrapper flex-none">
-		<div>
-			<div class="flex-nowrap">
+	<footer class="controls-wrapper flex-center">
+		<div class=" flex-column flex-gap">
+			<div class="flex-gap">
 				<div class="control hide-on-play">
 					<button class="button button-green button-icon icon-play" id="start" title="Play"></button>
 				</div>
@@ -37,10 +37,8 @@
 					<a href="https://github.com/detomon/bliplay/blob/master/SYNTAX.md" target="_blank" class="button button-icon icon-book" title="Syntax Manual"></a>
 				</div>
 			</div>
-			<div class="flex-nowrap">
-				<div class="control progress-bar">
-					<div id="progress-bar" class="progress-bar__value"></div>
-				</div>
+			<div class="control progress-bar">
+				<div id="progress-bar" class="progress-bar__value"></div>
 			</div>
 		</div>
 	</footer>
@@ -48,20 +46,20 @@
 
 <div class="page-loader"></div>
 
-<script src="codemirror/lib/codemirror.js?v=1686835734"></script>
-<script src="codemirror/addon/edit/matchbrackets.js?v=1686835734"></script>
-<script src="codemirror/addon/fold/foldcode.js?v=1686835734"></script>
-<script src="codemirror/addon/fold/brace-fold.js?v=1686835734"></script>
-<script src="codemirror/addon/fold/foldgutter.js?v=1686835734"></script>
-<script src="codemirror/mode/blip/blip.js?v=1686835734"></script>
-<script src="assets/js/vendor/pako.min.js?v=1686835734"></script>
-<script src="assets/js/app.js?v=1686835734"></script>
-<script src="assets/js/controller.js?v=1686835734"></script>
-<script src="assets/js/source-editor.js?v=1686835734"></script>
-<script src="assets/js/player.js?v=1686835734"></script>
-<script src="assets/js/files.js?v=1686835734"></script>
-<script src="assets/js/main.js?v=1686835734"></script>
-<script src="assets/wasm/bliplay.js?v=1686835734"></script>
+<script src="codemirror/lib/codemirror.js?v=1797769326"></script>
+<script src="codemirror/addon/edit/matchbrackets.js?v=1797769326"></script>
+<script src="codemirror/addon/fold/foldcode.js?v=1797769326"></script>
+<script src="codemirror/addon/fold/brace-fold.js?v=1797769326"></script>
+<script src="codemirror/addon/fold/foldgutter.js?v=1797769326"></script>
+<script src="codemirror/mode/blip/blip.js?v=1797769326"></script>
+<script src="assets/js/vendor/pako.min.js?v=1797769326"></script>
+<script src="assets/js/app.js?v=1797769326"></script>
+<script src="assets/js/controller.js?v=1797769326"></script>
+<script src="assets/js/source-editor.js?v=1797769326"></script>
+<script src="assets/js/player.js?v=1797769326"></script>
+<script src="assets/js/files.js?v=1797769326"></script>
+<script src="assets/js/main.js?v=1797769326"></script>
+<script src="assets/wasm/bliplay.js?v=1797769326"></script>
 
 </body>
 </html>

@@ -44,7 +44,10 @@ class BliplayController {
 
 		if (this.progressChanged) {
 			const duration = this._getDuration();
-			const time = this._getTime();
+			let time = this._getTime();
+			if (!this._hasRepeat()) {
+				time = Math.min(time, duration);
+			}
 			const progress = (time % duration) / duration;
 
 			this.progressChanged(progress);
@@ -64,36 +67,8 @@ class BliplayController {
 		return memory.subarray(offsetStart, offsetEnd);
 	}
 
-	heapInt8Array(array, offset, length) {
-		return this._heapSubarray(array, this.HEAP8, offset, length);
-	}
-
-	heapInt16Array(array, offset, length) {
-		return this._heapSubarray(array, this.HEAP16, offset, length);
-	}
-
-	heapInt32Array(array, offset, length) {
-		return this._heapSubarray(array, this.HEAP32, offset, length);
-	}
-
-	heapInt64Array(array, offset, length) {
-		return this._heapSubarray(array, this.HEAP64, offset, length);
-	}
-
 	heapFloat32Array(array, offset, length) {
 		return this._heapSubarray(array, this.HEAPF32, offset, length);
-	}
-
-	heapFloat64Array(array, offset, length) {
-		return this._heapSubarray(array, this.HEAPF64, offset, length);
-	}
-
-	setHeapInt8Array(array, data, offset) {
-		offset = offset || 0;
-		const memory = this.HEAP8;
-		const offsetStart = array / memory.BYTES_PER_ELEMENT + offset;
-
-		return memory.set(data, offsetStart);
 	}
 
 	startAudioContext() {

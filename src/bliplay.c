@@ -14,6 +14,7 @@ static BKInt lineNumbers[255];
 static BKInt activeLineNumbers[255];
 static BKInt lineNumbersCount = 0;
 static BKUInt durationTicks = 0;
+static BKUInt durationFlags = 0;
 static BKUInt timerTicks = 0;
 static BKDivider timer;
 
@@ -98,8 +99,10 @@ static BKUInt timerCallback(BKCallbackInfo * info, void * userData) {
 	return 0;
 }
 
-static BKUInt calculateDuration() {
+static BKUInt calculateDuration(int* interpreterFlags) {
 	BKUInt ticks = 0;
+
+	*interpreterFlags = 0;
 
 	for (BKInt i = 0; i < context.tracks.len; i++) {
 		BKInt running = 1;
@@ -117,6 +120,7 @@ static BKUInt calculateDuration() {
 			}
 
 			running = !(interpreter->object.flags & (BKTKInterpreterFlagHasStopped | BKTKInterpreterFlagHasRepeated));
+			*interpreterFlags |= interpreter->object.flags;
 		}
 		while (running);
 
@@ -325,7 +329,7 @@ int startAudioContext(void) {
 
 	if (res == BK_SUCCESS) {
 		isRunning = 1;
-		durationTicks = calculateDuration();
+		durationTicks = calculateDuration(&durationFlags);
 	}
 
 	return res;
@@ -373,6 +377,14 @@ BKUInt getTime(void) {
 EMSCRIPTEN_KEEPALIVE
 BKUInt getDuration() {
 	return durationTicks;
+}
+
+/**
+ * Check if some track repeats.
+ */
+EMSCRIPTEN_KEEPALIVE
+BKUInt hasRepeat() {
+	return (durationFlags & BKTKInterpreterFlagHasRepeated) != 0;
 }
 
 /**
